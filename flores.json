@@ -25,9 +25,9 @@
     {
       "name": "Tulipa",
       "slug": "tulipa",
-      "image": "/assets/flores/tulipa.jpg",
+      "image": "/assets/flores/4be587f9-3ca4-4321-919c-345423daca58.jpg",
       "alt": "Tulipa rosa de chenille",
-      "illustrative": true,
+      "illustrative": false,
       "single": 14,
       "trio": 42,
       "quintet": 67,
