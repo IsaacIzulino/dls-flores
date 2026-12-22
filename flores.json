@@ -36,9 +36,9 @@
     {
       "name": "Lavanda",
       "slug": "lavanda",
-      "image": "/assets/flores/lavanda.jpg",
+      "image": "/assets/flores/519c03e4-a7e9-4852-9d7f-956ad57a64d4.jpg",
       "alt": "Ramo de lavanda roxa de chenille",
-      "illustrative": true,
+      "illustrative": false,
       "single": 8,
       "trio": 24,
       "quintet": 38,
