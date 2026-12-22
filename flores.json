@@ -47,9 +47,9 @@
     {
       "name": "Rosa",
       "slug": "rosa",
-      "image": "/assets/flores/rosa.jpg",
+      "image": "/assets/flores/27233bbe-9c5a-48d2-af8d-75de23fd0cf6.jpg",
       "alt": "Rosa em tom rosa de chenille",
-      "illustrative": true,
+      "illustrative": false,
       "single": 19,
       "trio": 57,
       "quintet": 90,
