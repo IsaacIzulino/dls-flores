@@ -3,9 +3,9 @@
     {
       "name": "Lírio",
       "slug": "lírio",
-      "image": "/assets/flores/lirio.jpg",
-      "alt": "Lírio rosa de chenille",
-      "illustrative": true,
+      "image": "/assets/flores/c34a1aff-88aa-4f1d-a26d-7e50a866ac9e.jpg",
+      "alt": "Lírio de chenille",
+      "illustrative": false,
       "single": 15,
       "trio": 45,
       "quintet": 70,
