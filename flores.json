@@ -76,6 +76,16 @@
       "trio": 30,
       "quintet": 47,
       "interest": "na margarida pequena"
+    },
+    {
+      "name": "Girassol",
+      "alt": "Girassol amarelo de chenille",
+      "slug": "girassol",
+      "illustrative": false,
+      "single": 14,
+      "trio": 40,
+      "quintet": 63,
+      "image": "/assets/flores/ef75b5ed-e205-4150-9489-bdd481278be5.jpg"
     }
   ]
 }
