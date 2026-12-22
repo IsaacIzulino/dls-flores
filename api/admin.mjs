@@ -149,7 +149,7 @@ export default async function handler(request, response) {
   const token = process.env.DLS_GITHUB_TOKEN;
 
   try {
-    if (!password || password.length < 24 || password.length > 256 || !token) {
+    if (!password || password.length < 8 || password.length > 256 || !token) {
       throw new RequestError(503, "O painel ainda precisa ser ativado pela administração da loja.");
     }
     if (!["GET", "POST"].includes(request.method)) {
