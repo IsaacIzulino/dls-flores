@@ -53,6 +53,11 @@ let flowers;
 let version;
 let selected;
 let previewUrl;
+// A nova foto ainda não está disponível no site enquanto a Vercel publica.
+const pendingPhotos = new Map();
+function photoSource(path) {
+  return pendingPhotos.get(path) || path?.split("/").map(encodeURIComponent).join("/");
+}
 
 async function request(body) {
   const response = await fetch("/api/admin", body ? {
@@ -79,7 +84,7 @@ function setPreview(file) {
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = file ? URL.createObjectURL(file) : undefined;
   const savedImage = flowers[selected]?.image;
-  const source = previewUrl || savedImage?.split("/").map(encodeURIComponent).join("/");
+  const source = previewUrl || photoSource(savedImage);
   preview.hidden = !source;
   document.querySelector("#photo-label").textContent = source ? "Trocar foto" : "Adicionar foto";
   if (source) preview.src = source;
@@ -98,7 +103,7 @@ function openEditor(index) {
   field("name").value = flower?.name || "";
   field("alt").value = flower?.alt || "";
   field("illustrative").checked = Boolean(flower?.illustrative);
-  priceFields.forEach((name) => { field(name).value = flower?.[name] ?? ""; });
+  priceFields.forEach((name) => { field(name).value = String(flower?.[name] ?? "").replace(".", ","); });
   photo.required = index === null;
   setPreview();
   [...list.querySelectorAll("button")].forEach((button, position) => {
@@ -121,10 +126,12 @@ function showCatalog(data, index = 0) {
     button.type = "button";
     const thumb = new Image();
     thumb.alt = "";
-    thumb.src = flower.image.split("/").map(encodeURIComponent).join("/");
+    thumb.src = photoSource(flower.image);
     button.append(thumb, flower.name);
     button.addEventListener("click", () => {
-      if (position !== selected && canLeave()) openEditor(position);
+      if (position !== selected && !canLeave()) return;
+      if (position !== selected) openEditor(position);
+      if (matchMedia("(max-width: 900px)").matches) editor.scrollIntoView();
     });
     item.append(button);
     return item;
@@ -181,6 +188,8 @@ logout.addEventListener("click", async () => {
     dirty = false;
     editor.reset();
     list.replaceChildren();
+    pendingPhotos.forEach(url => URL.revokeObjectURL(url));
+    pendingPhotos.clear();
     flowers = [];
     version = undefined;
     setPreview();
@@ -216,9 +225,18 @@ editor.addEventListener("submit", async (event) => {
       alt: field("alt").value,
       illustrative: field("illustrative").checked,
     };
-    priceFields.forEach((name) => { flower[name] = field(name).valueAsNumber; });
+    priceFields.forEach((name) => { flower[name] = Number(field(name).value.replace(",", ".")); });
     if (photo.files.length) flower.photo = await encodePhoto(photo.files[0]);
     const data = await request({ action: "save", version, index: selected, flower });
+    if (flower.photo) {
+      const oldPath = flowers[selected]?.image;
+      if (pendingPhotos.has(oldPath)) {
+        URL.revokeObjectURL(pendingPhotos.get(oldPath));
+        pendingPhotos.delete(oldPath);
+      }
+      pendingPhotos.set(data.flowers[data.index].image, previewUrl);
+      previewUrl = undefined;
+    }
     showCatalog(data, data.index);
     saveStatus.textContent = "Salvo. O site será atualizado após a publicação na Vercel.";
   } catch (error) {
@@ -226,6 +244,8 @@ editor.addEventListener("submit", async (event) => {
     else saveStatus.textContent = error.message;
   } finally {
     controls.forEach((control) => { control.disabled = false; });
+    if (!catalog.hidden) saveStatus.scrollIntoView({ block: "nearest" });
+    else password.focus();
   }
 });
 

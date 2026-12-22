@@ -68,9 +68,9 @@
           <fieldset>
             <legend>Preços</legend>
             <div class="prices">
-              <label>1 unidade<span class="input"><span>R$</span><input name="single" type="number" min="0" step="0.01" required placeholder="0,00"></span></label>
-              <label>Buquê com 3<span class="input"><span>R$</span><input name="trio" type="number" min="0" step="0.01" required placeholder="0,00"></span></label>
-              <label>Buquê com 5<span class="input"><span>R$</span><input name="quintet" type="number" min="0" step="0.01" required placeholder="0,00"></span></label>
+              <label>1 unidade<span class="input"><span>R$</span><input name="single" type="text" inputmode="decimal" pattern="[0-9]+([,.][0-9]{1,2})?" title="Digite um preço como 15 ou 15,50" required placeholder="0,00"></span></label>
+              <label>Buquê com 3<span class="input"><span>R$</span><input name="trio" type="text" inputmode="decimal" pattern="[0-9]+([,.][0-9]{1,2})?" title="Digite um preço como 15 ou 15,50" required placeholder="0,00"></span></label>
+              <label>Buquê com 5<span class="input"><span>R$</span><input name="quintet" type="text" inputmode="decimal" pattern="[0-9]+([,.][0-9]{1,2})?" title="Digite um preço como 15 ou 15,50" required placeholder="0,00"></span></label>
             </div>
           </fieldset>
           <div class="actions">

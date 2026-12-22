@@ -95,3 +95,19 @@ legend { font-size:25px; padding:0; margin:0 0 14px }
   .prices .input { margin:0 }
   .actions { gap:6px; justify-content:space-between; flex-wrap:wrap }
 }
+@media(max-width:900px) {
+  ul { display:grid; grid-template-columns:repeat(auto-fill,minmax(70px,1fr)); max-height:340px; padding:0 }
+  li button { width:100%; padding:6px 1px; font-size:12px }
+  #admin-editor { scroll-margin-top:12px }
+  .layout { padding-bottom:calc(36px + env(safe-area-inset-bottom,0px)) }
+  .store,#admin-logout,.actions button,#admin-new { min-height:44px }
+  .check { min-height:44px }
+  .check input { -webkit-appearance:none }
+  #admin-save-status { scroll-margin-bottom:20px }
+}
+@media(max-width:370px) {
+  .toolbar { flex-wrap:wrap }
+  .actions .primary { flex:1; padding-inline:8px }
+  .bar { gap:4px }
+  .brand { gap:5px; font-size:16px }
+}
