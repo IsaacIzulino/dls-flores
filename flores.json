@@ -69,9 +69,9 @@
     {
       "name": "Margarida pequena",
       "slug": "margarida-pequena",
-      "image": "/assets/flores/margarida-pequena.jpg",
+      "image": "/assets/flores/1b93e13d-79ed-4569-8edd-6e0ac4e6a959.jpg",
       "alt": "Margarida pequena branca de chenille",
-      "illustrative": true,
+      "illustrative": false,
       "single": 10,
       "trio": 30,
       "quintet": 47,
