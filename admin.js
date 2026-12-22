@@ -10,6 +10,43 @@ const preview = document.querySelector("#admin-photo-preview");
 const saveStatus = document.querySelector("#admin-save-status");
 const addFlower = document.querySelector("#admin-new");
 const logout = document.querySelector("#admin-logout");
+const welcome = document.querySelector("#welcome");
+const search = document.querySelector("#search");
+const reveal = document.querySelector("#reveal");
+const cancel = document.querySelector("#cancel");
+let dirty = false;
+let lastIndex = 0;
+
+function togglePassword(visible) {
+  password.type = visible ? "text" : "password";
+  reveal.setAttribute("aria-label", visible ? "Ocultar senha" : "Mostrar senha");
+}
+reveal.onclick = () => togglePassword(password.type === "password");
+
+const normalize = value => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function filterFlowers() {
+  const query = normalize(search.value.trim());
+  for (const item of list.children) item.hidden = !normalize(item.textContent).includes(query);
+  document.querySelector("#empty").hidden = !!list.querySelector("li:not([hidden])");
+}
+search.oninput = filterFlowers;
+editor.oninput = () => {
+  dirty = true;
+  saveStatus.textContent = "";
+};
+function canLeave() {
+  return !dirty || confirm("Descartar as alterações que ainda não foram salvas?");
+}
+window.addEventListener("beforeunload", event => {
+  if (dirty) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+});
+cancel.onclick = () => {
+  if (canLeave()) openEditor(lastIndex);
+};
+
 const priceFields = ["single", "trio", "quintet"];
 const field = (name) => editor.elements.namedItem(name);
 let flowers;
@@ -32,7 +69,9 @@ async function request(body) {
 
 function showSessionError(error) {
   catalog.hidden = true;
-  login.hidden = error.status !== 401;
+  welcome.hidden = false;
+  logout.hidden = true;
+  login.hidden = false;
   status.textContent = error.message || "Não foi possível abrir o painel.";
 }
 
@@ -42,12 +81,16 @@ function setPreview(file) {
   const savedImage = flowers[selected]?.image;
   const source = previewUrl || savedImage?.split("/").map(encodeURIComponent).join("/");
   preview.hidden = !source;
+  document.querySelector("#photo-label").textContent = source ? "Trocar foto" : "Adicionar foto";
   if (source) preview.src = source;
   else preview.removeAttribute("src");
 }
 
 function openEditor(index) {
   selected = index;
+  dirty = false;
+  if (index !== null) lastIndex = index;
+  document.querySelector("#mode").textContent = index === null ? "Adicionar ao catálogo" : "Editar flor";
   editor.reset();
   saveStatus.textContent = "";
   const flower = flowers[index];
@@ -67,18 +110,26 @@ function showCatalog(data, index = 0) {
   flowers = data.flowers;
   version = data.version;
   status.textContent = "";
-  login.hidden = true;
+  login.hidden = welcome.hidden = true;
+  logout.hidden = false;
+  search.value = "";
+  togglePassword(false);
   catalog.hidden = false;
   list.replaceChildren(...flowers.map((flower, position) => {
     const item = document.createElement("li");
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "admin-secondary";
-    button.textContent = flower.name;
-    button.addEventListener("click", () => openEditor(position));
+    const thumb = new Image();
+    thumb.alt = "";
+    thumb.src = flower.image.split("/").map(encodeURIComponent).join("/");
+    button.append(thumb, flower.name);
+    button.addEventListener("click", () => {
+      if (position !== selected && canLeave()) openEditor(position);
+    });
     item.append(button);
     return item;
   }));
+  filterFlowers();
   openEditor(index);
 }
 
@@ -123,9 +174,11 @@ login.addEventListener("submit", async (event) => {
 });
 
 logout.addEventListener("click", async () => {
+  if (!canLeave()) return;
   logout.disabled = true;
   try {
     await request({ action: "logout" });
+    dirty = false;
     editor.reset();
     list.replaceChildren();
     flowers = [];
@@ -134,13 +187,14 @@ logout.addEventListener("click", async () => {
     showSessionError({ status: 401, message: "Você saiu do painel." });
     password.focus();
   } catch (error) {
-    status.textContent = error.message;
+    saveStatus.textContent = error.message;
   } finally {
     logout.disabled = false;
   }
 });
 
 addFlower.addEventListener("click", () => {
+  if (!canLeave()) return;
   openEditor(null);
   field("name").focus();
 });
@@ -152,7 +206,7 @@ photo.addEventListener("change", () => {
 
 editor.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const controls = catalog.querySelectorAll("button, input");
+  const controls = [logout, ...catalog.querySelectorAll("button, input")];
   controls.forEach((control) => { control.disabled = true; });
   saveStatus.textContent = "Salvando no catálogo…";
 
@@ -175,4 +229,7 @@ editor.addEventListener("submit", async (event) => {
   }
 });
 
-request().then((data) => showCatalog(data)).catch(showSessionError);
+request().then((data) => showCatalog(data)).catch(error => {
+  showSessionError(error);
+  if (error.status === 401) status.textContent = "";
+});

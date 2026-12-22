@@ -6,66 +6,81 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Painel da loja | DLS Flores</title>
   <link rel="icon" href="/assets/logo.jpg" type="image/jpeg">
-  <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/admin.css">
   <script src="/admin.js" defer></script>
 </head>
 <body>
-  <header class="header">
-    <div class="shell header-inner">
-      <a class="admin-brand" href="/" aria-label="DLS Flores, início">
-        <img src="/assets/logo.jpg" alt="" width="42" height="42">
-        DLS Flores
-      </a>
-      <a class="nav-action" href="/#buques">Ver loja</a>
+  <header>
+    <div class="shell bar">
+      <a class="brand" href="/"><img src="/assets/logo.jpg" alt="" width="42" height="42">DLS Flores</a>
+      <a class="store" href="/#buques" target="_blank" rel="noopener">Ver loja <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      <button id="admin-logout" type="button" hidden><svg viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg>Sair</button>
     </div>
   </header>
-  <main class="shell admin-main">
-    <h1>Painel da loja</h1>
-    <p id="admin-status" class="admin-status" role="status">Verificando acesso…</p>
-
-    <form id="admin-login" class="admin-panel admin-login" method="post" hidden>
-      <h2>Entrar</h2>
-      <label for="admin-password">Senha do painel</label>
-      <input id="admin-password" type="password" autocomplete="current-password" required minlength="8" maxlength="256">
-      <button class="action" type="submit">Entrar</button>
-    </form>
-
-    <div id="admin-catalog" hidden>
-      <div class="admin-toolbar">
-        <h2>Catálogo de flores</h2>
-        <button id="admin-logout" class="admin-secondary" type="button">Sair</button>
+  <main class="shell">
+    <section id="welcome" class="panel">
+      <div class="cover"><div>Flores que nascem<br><i>das mãos.</i></div></div>
+      <div class="access">
+        <small>DLS Flores</small>
+        <h1>Painel da loja</h1>
+        <p>Entre para gerenciar as flores, fotos e preços do seu catálogo.</p>
+        <form id="admin-login" method="post" hidden>
+          <label for="admin-password">Senha do painel</label>
+          <div class="input">
+            <input id="admin-password" type="password" autocomplete="current-password" required minlength="8" maxlength="256" placeholder="Digite sua senha">
+            <button type="button" id="reveal" aria-label="Mostrar senha"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg></button>
+          </div>
+          <button class="primary" type="submit">Entrar no painel <svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+        </form>
+        <p id="admin-status" role="status">Verificando acesso…</p>
+        <noscript>Ative o JavaScript para usar o painel.</noscript>
       </div>
-      <div class="admin-layout">
-        <section class="admin-panel" aria-label="Flores do catálogo">
-          <button id="admin-new" class="admin-secondary admin-new" type="button">Adicionar flor</button>
-          <ul id="admin-list" class="admin-list"></ul>
+    </section>
+    <div id="admin-catalog" hidden>
+      <div class="toolbar">
+        <div><small>Painel da loja</small><h1>Catálogo de flores</h1></div>
+        <button id="admin-new" class="primary" type="button"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg>Adicionar flor</button>
+      </div>
+      <div class="layout">
+        <section class="panel library" aria-label="Flores do catálogo">
+          <div class="input">
+            <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" id="search" aria-label="Buscar flor" placeholder="Buscar flor">
+          </div>
+          <ul id="admin-list"></ul>
+          <p id="empty" hidden>Nenhuma flor encontrada.</p>
         </section>
-
-        <form id="admin-editor" class="admin-panel admin-editor" method="post">
-          <h3 id="admin-editor-title"></h3>
-          <div class="admin-photo">
-            <img id="admin-photo-preview" alt="Prévia da foto" width="120" height="120" hidden>
-            <div>
-              <label for="admin-photo">Foto da flor</label>
+        <form id="admin-editor" class="panel" method="post">
+          <small id="mode">Editar flor</small>
+          <h2 id="admin-editor-title"></h2>
+          <div class="details">
+            <div class="upload">
+              <img id="admin-photo-preview" alt="Prévia da foto" hidden>
               <input id="admin-photo" type="file" accept="image/*">
-              <label class="admin-check"><input name="illustrative" type="checkbox"> Foto ilustrativa</label>
+              <label for="admin-photo"><svg viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 15V3m-6 6 6-6 6 6"/></svg><span id="photo-label">Trocar foto</span></label>
+            </div>
+            <div class="fields">
+              <label>Nome da flor<input name="name" type="text" required maxlength="100" placeholder="Ex. Girassol"></label>
+              <label>Descrição da foto<input name="alt" type="text" maxlength="180" placeholder="Ex. Girassol amarelo de chenille"></label>
+              <label class="check"><input name="illustrative" type="checkbox">Foto ilustrativa</label>
             </div>
           </div>
-          <label>Nome da flor <input name="name" type="text" required maxlength="100"></label>
-          <label>Descrição da foto <input name="alt" type="text" maxlength="180"></label>
-          <fieldset class="admin-prices">
-            <legend>Preços em reais</legend>
-            <label>1 unidade <input name="single" type="number" min="0" step="0.01" required></label>
-            <label>Buquê com 3 <input name="trio" type="number" min="0" step="0.01" required></label>
-            <label>Buquê com 5 <input name="quintet" type="number" min="0" step="0.01" required></label>
+          <fieldset>
+            <legend>Preços</legend>
+            <div class="prices">
+              <label>1 unidade<span class="input"><span>R$</span><input name="single" type="number" min="0" step="0.01" required placeholder="0,00"></span></label>
+              <label>Buquê com 3<span class="input"><span>R$</span><input name="trio" type="number" min="0" step="0.01" required placeholder="0,00"></span></label>
+              <label>Buquê com 5<span class="input"><span>R$</span><input name="quintet" type="number" min="0" step="0.01" required placeholder="0,00"></span></label>
+            </div>
           </fieldset>
-          <button class="action" type="submit">Salvar no catálogo</button>
-          <p id="admin-save-status" class="admin-status" role="status"></p>
+          <div class="actions">
+            <button id="cancel" type="button">Cancelar</button>
+            <button class="primary" type="submit"><svg viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg>Salvar no catálogo</button>
+          </div>
+          <p id="admin-save-status" role="status"></p>
         </form>
       </div>
     </div>
-    <noscript>Ative o JavaScript para usar o painel.</noscript>
   </main>
 </body>
 </html>
