@@ -149,8 +149,11 @@ export default async function handler(request, response) {
   const token = process.env.DLS_GITHUB_TOKEN;
 
   try {
-    if (!password || password.length < 8 || password.length > 256 || !token) {
-      throw new RequestError(503, "O painel ainda precisa ser ativado pela administração da loja.");
+    if (!password || !token) {
+      throw new RequestError(503, "As credenciais do painel ainda não estão disponíveis nesta implantação. Confira as variáveis de Production na Vercel.");
+    }
+    if (password.length < 8 || password.length > 256) {
+      throw new RequestError(503, "A senha cadastrada na Vercel precisa ter entre 8 e 256 caracteres.");
     }
     if (!["GET", "POST"].includes(request.method)) {
       response.setHeader("Allow", "GET, POST");
