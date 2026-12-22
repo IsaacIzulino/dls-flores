@@ -60,12 +60,18 @@ function photoSource(path) {
 }
 
 async function request(body) {
-  const response = await fetch("/api/admin", body ? {
+  const isLogin = body?.action === "login";
+  const response = await fetch(isLogin ? "/api/login" : "/api/admin", body ? {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   } : { cache: "no-store" });
-  const data = await response.json();
+  if (isLogin && response.status === 429) {
+    throw new Error("Limite de 5 tentativas de login atingido. Aguarde até 10 minutos e tente novamente.");
+  }
+  const data = await response.json().catch(() => {
+    throw new Error("O painel está indisponível no momento. Tente novamente em instantes.");
+  });
   if (!response.ok) {
     throw Object.assign(new Error(data.message), { status: response.status });
   }
