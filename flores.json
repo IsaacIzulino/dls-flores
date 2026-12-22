@@ -58,9 +58,9 @@
     {
       "name": "Margarida grande",
       "slug": "margarida-grande",
-      "image": "/assets/flores/margarida-grande.jpg",
+      "image": "/assets/flores/3177bb87-ea61-4952-8ac2-657d602e6bf6.jpg",
       "alt": "Margarida grande branca de chenille",
-      "illustrative": true,
+      "illustrative": false,
       "single": 11,
       "trio": 33,
       "quintet": 52,
